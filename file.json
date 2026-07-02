@@ -1,0 +1,80 @@
+[
+  {
+    "id": "item-101",
+    "sku": "INV-EL-001",
+    "name": "MacBook Pro M3 16 Inch",
+    "category": "Elektronik",
+    "quantity": 12,
+    "minStock": 5,
+    "price": 38500000,
+    "unit": "Unit",
+    "supplier": "PT iBox Indonesia",
+    "updatedAt": "2026-06-28",
+    "notes": "Stok gudang utama lantai 2"
+  },
+  {
+    "id": "item-102",
+    "sku": "INV-EL-002",
+    "name": "Monitor LG UltraGear 27 Inch 4K",
+    "category": "Elektronik",
+    "quantity": 4,
+    "minStock": 6,
+    "price": 6800000,
+    "unit": "Unit",
+    "supplier": "PT LG Electronics Indonesia",
+    "updatedAt": "2026-06-29",
+    "notes": "Perlu segera restock karena permintaan tinggi"
+  },
+  {
+    "id": "item-103",
+    "sku": "INV-AK-001",
+    "name": "Logitech MX Master 3S Wireless Mouse",
+    "category": "Aksesoris",
+    "quantity": 25,
+    "minStock": 10,
+    "price": 1650000,
+    "unit": "Pcs",
+    "supplier": "PT Datascrip",
+    "updatedAt": "2026-06-30",
+    "notes": "Warna Graphite & Pale Gray tersedia"
+  },
+  {
+    "id": "item-104",
+    "sku": "INV-AK-002",
+    "name": "Keychron Q1 Pro Mechanical Keyboard",
+    "category": "Aksesoris",
+    "quantity": 0,
+    "minStock": 5,
+    "price": 3100000,
+    "unit": "Unit",
+    "supplier": "Keychron Official Store",
+    "updatedAt": "2026-06-25",
+    "notes": "Stok habis total, dalam proses pengiriman suplier"
+  },
+  {
+    "id": "item-105",
+    "sku": "INV-JR-001",
+    "name": "Cisco Catalyst 1000 Series 24-Port Switch",
+    "category": "Jaringan",
+    "quantity": 8,
+    "minStock": 3,
+    "price": 9200000,
+    "unit": "Unit",
+    "supplier": "PT Synnex Metrodata",
+    "updatedAt": "2026-06-27",
+    "notes": "Garansi resmi Cisco 3 tahun"
+  },
+  {
+    "id": "item-106",
+    "sku": "INV-PK-001",
+    "name": "Kertas HVS A4 PaperOne 80gsm (1 Dus)",
+    "category": "Perkantoran",
+    "quantity": 45,
+    "minStock": 15,
+    "price": 285000,
+    "unit": "Box",
+    "supplier": "CV Mitra Alat Tulis",
+    "updatedAt": "2026-07-01",
+    "notes": "Stok harian untuk keperluan printer kantor"
+  }
+]

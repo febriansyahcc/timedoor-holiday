@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusStock - Sistem Manajemen Inventaris Full CRUD</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="navbar">
+            <div class="nav-brand">
+                <div class="brand-logo">
+                    <i data-lucide="boxes" class="icon-logo"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>NexusStock</h1>
+                    <span class="badge-native"><i data-lucide="database" class="icon-xs"></i> Native Database (file.json)</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <!-- Input hidden untuk memuat file.json dari disk pengguna -->
+                <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                
+                <button id="btnImportJson" class="btn btn-secondary" title="Muat data dari file.json eksternal">
+                    <i data-lucide="folder-open" class="icon-sm"></i>
+                    <span>Import file.json</span>
+                </button>
+                
+                <button id="btnExportJson" class="btn btn-secondary" title="Unduh data terbaru ke file.json">
+                    <i data-lucide="download" class="icon-sm"></i>
+                    <span>Export file.json</span>
+                </button>
+
+                <button id="btnOpenDebugger" class="btn btn-accent" title="Lihat dan debug struktur JSON secara real-time">
+                    <i data-lucide="code-2" class="icon-sm"></i>
+                    <span>Live JSON Debugger</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- KPI Dashboard Summary Cards -->
+            <section class="stats-grid">
+                <div class="stat-card card-blue">
+                    <div class="stat-icon">
+                        <i data-lucide="package"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Barang</span>
+                        <h2 id="statTotalItems" class="stat-value">0</h2>
+                        <span class="stat-sub">Jenis SKU terdaftar</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-emerald">
+                    <div class="stat-icon">
+                        <i data-lucide="wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Nilai Inventaris</span>
+                        <h2 id="statTotalValue" class="stat-value">Rp 0</h2>
+                        <span class="stat-sub">Akumulasi aset gudang</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-amber">
+                    <div class="stat-icon">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Stok Menipis</span>
+                        <h2 id="statLowStock" class="stat-value">0</h2>
+                        <span class="stat-sub">Perlu segera restock</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-rose">
+                    <div class="stat-icon">
+                        <i data-lucide="x-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Stok Habis</span>
+                        <h2 id="statOutOfStock" class="stat-value">0</h2>
+                        <span class="stat-sub">Kosong di gudang</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control & Filter Toolbar -->
+            <section class="toolbar">
+                <div class="toolbar-left">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="searchInput" placeholder="Cari nama barang atau SKU...">
+                        <button id="btnClearSearch" class="btn-clear-search" title="Hapus pencarian" style="display: none;">
+                            <i data-lucide="x" class="icon-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="filter-group">
+                        <select id="filterCategory" class="select-input">
+                            <option value="ALL">Semua Kategori</option>
+                            <!-- Dipenuhi secara dinamis melalui JavaScript -->
+                        </select>
+
+                        <select id="filterStatus" class="select-input">
+                            <option value="ALL">Semua Status Stok</option>
+                            <option value="IN_STOCK">Tersedia (In Stock)</option>
+                            <option value="LOW_STOCK">Menipis (Low Stock)</option>
+                            <option value="OUT_OF_STOCK">Habis (Out of Stock)</option>
+                        </select>
+
+                        <select id="sortBy" class="select-input">
+                            <option value="NAME_ASC">Urutkan: Nama (A - Z)</option>
+                            <option value="NAME_DESC">Urutkan: Nama (Z - A)</option>
+                            <option value="STOCK_DESC">Urutkan: Stok Terbanyak</option>
+                            <option value="STOCK_ASC">Urutkan: Stok Sedikit</option>
+                            <option value="PRICE_DESC">Urutkan: Harga Tertinggi</option>
+                            <option value="PRICE_ASC">Urutkan: Harga Terendah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="toolbar-right">
+                    <button id="btnOpenCategoryModal" class="btn btn-secondary">
+                        <i data-lucide="tags" class="icon-sm"></i>
+                        <span>Kelola Kategori</span>
+                    </button>
+                    <button id="btnAddNewItem" class="btn btn-primary">
+                        <i data-lucide="plus" class="icon-sm"></i>
+                        <span>Tambah Barang Baru</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Inventory Data Table Section -->
+            <section class="table-container">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th class="text-right">Harga Satuan</th>
+                            <th class="text-center">Kuantitas & Stok</th>
+                            <th class="text-center">Status</th>
+                            <th>Suplier</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Dipenuhi oleh JavaScript -->
+                    </tbody>
+                </table>
+
+                <!-- Empty State View -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <i data-lucide="inbox"></i>
+                    </div>
+                    <h3>Tidak Ada Barang Ditemukan</h3>
+                    <p>Coba ubah kata kunci pencarian atau reset filter yang sedang aktif.</p>
+                    <button id="btnResetFilter" class="btn btn-secondary mt-3">Reset Semua Filter</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: Form Tambah / Edit Barang (CRUD Create/Update) -->
+    <div id="itemModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalFormTitle">Tambah Barang Baru</h3>
+                <button class="btn-close-modal" data-target="itemModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="itemForm" class="modal-body">
+                <input type="hidden" id="itemId">
+
+                <div class="form-row">
+                    <div class="form-group col-4">
+                        <label for="itemSku">Kode SKU <span class="required">*</span></label>
+                        <input type="text" id="itemSku" required placeholder="Contoh: INV-EL-003">
+                    </div>
+                    <div class="form-group col-8">
+                        <label for="itemName">Nama Barang <span class="required">*</span></label>
+                        <input type="text" id="itemName" required placeholder="Masukkan nama barang lengkap">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="itemCategory">Kategori <span class="required">*</span></label>
+                        <select id="itemCategory" class="select-input full-width" required>
+                            <!-- Dipenuhi oleh JavaScript dari data kategori -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="itemSupplier">Nama Suplier</label>
+                        <input type="text" id="itemSupplier" placeholder="Contoh: PT distributor resmi">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-4">
+                        <label for="itemQuantity">Stok Saat Ini <span class="required">*</span></label>
+                        <input type="number" id="itemQuantity" required min="0" value="1">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="itemMinStock">Batas Minimum <span class="required">*</span></label>
+                        <input type="number" id="itemMinStock" required min="0" value="5" title="Batas peringatan stok menipis">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="itemUnit">Satuan <span class="required">*</span></label>
+                        <select id="itemUnit" class="select-input full-width">
+                            <option value="Unit">Unit</option>
+                            <option value="Pcs">Pcs</option>
+                            <option value="Box">Box</option>
+                            <option value="Pack">Pack</option>
+                            <option value="Set">Set</option>
+                            <option value="Roll">Roll</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-12">
+                        <label for="itemPrice">Harga Satuan (Rp) <span class="required">*</span></label>
+                        <div class="input-prefix-group">
+                            <span class="prefix">Rp</span>
+                            <input type="number" id="itemPrice" required min="0" step="500" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemNotes">Catatan Tambahan</label>
+                    <textarea id="itemNotes" rows="3" placeholder="Lokasi rak penyimpanan, garansi, keterangan khusus..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-close-modal" data-target="itemModal">Batal</button>
+                    <button type="submit" id="btnSaveItem" class="btn btn-primary">
+                        <i data-lucide="save" class="icon-sm"></i>
+                        <span>Simpan Barang</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Detail Barang (CRUD Read Single) -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-card modal-md">
+            <div class="modal-header">
+                <h3>Detail Spesifikasi Barang</h3>
+                <button class="btn-close-modal" data-target="detailModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div id="detailContent" class="modal-body detail-view">
+                <!-- Disisi secara dinamis oleh JS -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnDetailEdit" class="btn btn-primary">
+                    <i data-lucide="edit-3" class="icon-sm"></i> Edit Barang Ini
+                </button>
+                <button type="button" class="btn btn-secondary btn-close-modal" data-target="detailModal">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Konfirmasi Hapus Barang (CRUD Delete) -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-card modal-sm">
+            <div class="modal-header text-danger">
+                <h3>Konfirmasi Hapus</h3>
+                <button class="btn-close-modal" data-target="deleteModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="warning-icon-circle">
+                    <i data-lucide="trash-2"></i>
+                </div>
+                <p class="delete-message">Apakah Anda yakin ingin menghapus <strong id="deleteItemNameText"></strong>?</p>
+                <p class="delete-subtext">Tindakan ini tidak dapat dibatalkan dan akan langsung memperbarui database.</p>
+            </div>
+            <div class="modal-footer justify-center">
+                <button type="button" class="btn btn-secondary btn-close-modal" data-target="deleteModal">Batal</button>
+                <button type="button" id="btnConfirmDelete" class="btn btn-danger">
+                    <i data-lucide="trash-2" class="icon-sm"></i> Ya, Hapus Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Kelola Kategori (CRUD Kategori Produk) -->
+    <div id="categoryModal" class="modal-overlay">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div class="debugger-title">
+                    <i data-lucide="tags" class="icon-md"></i>
+                    <div>
+                        <h3>Manajemen Kategori Produk</h3>
+                        <span class="subtext">Kelola daftar kategori dan atur pengelompokan barang inventaris</span>
+                    </div>
+                </div>
+                <button class="btn-close-modal" data-target="categoryModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body category-modal-body">
+                <!-- Form Tambah / Edit Kategori -->
+                <form id="categoryForm" class="category-form-box">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-row align-items-end">
+                        <div class="form-group col-4">
+                            <label for="categoryName">Nama Kategori <span class="required">*</span></label>
+                            <input type="text" id="categoryName" required placeholder="Contoh: Elektronik">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="categoryDesc">Deskripsi Kategori</label>
+                            <input type="text" id="categoryDesc" placeholder="Keterangan singkat kategori...">
+                        </div>
+                        <div class="form-group col-2 category-btn-group">
+                            <button type="submit" id="btnSaveCategory" class="btn btn-primary full-width">
+                                <i data-lucide="plus" id="iconSaveCategory" class="icon-sm"></i>
+                                <span id="textSaveCategory">Tambah</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="categoryEditNotice" class="edit-notice" style="display: none;">
+                        <span>Sedang mengedit kategori. Perubahan nama akan otomatis diterapkan ke seluruh barang dengan kategori ini.</span>
+                        <button type="button" id="btnCancelEditCategory" class="btn-link">Batal Edit</button>
+                    </div>
+                </form>
+
+                <!-- Tabel Daftar Kategori -->
+                <div class="table-container mt-4 category-table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Kategori</th>
+                                <th>Deskripsi</th>
+                                <th class="text-center">Jumlah Barang</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryTableBody">
+                            <!-- Dipenuhi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal ml-auto" data-target="categoryModal">Tutup Manajemen Kategori</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Live JSON Debugger (file.json Inspector) -->
+    <div id="debuggerModal" class="modal-overlay">
+        <div class="modal-card modal-lg">
+            <div class="modal-header debugger-header">
+                <div class="debugger-title">
+                    <i data-lucide="terminal" class="icon-md"></i>
+                    <div>
+                        <h3>Live file.json Database Viewer</h3>
+                        <span class="subtext">Representasi real-time struktur data JSON aplikasi Anda saat ini</span>
+                    </div>
+                </div>
+                <button class="btn-close-modal" data-target="debuggerModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="debugger-actions">
+                    <button id="btnCopyJson" class="btn btn-sm btn-secondary">
+                        <i data-lucide="copy" class="icon-xs"></i> Salin JSON
+                    </button>
+                    <button id="btnDownloadJsonFromDebug" class="btn btn-sm btn-primary">
+                        <i data-lucide="download" class="icon-xs"></i> Unduh file.json
+                    </button>
+                    <button id="btnResetSampleData" class="btn btn-sm btn-danger ml-auto" title="Kembalikan data ke kondisi sampel awal">
+                        <i data-lucide="rotate-ccw" class="icon-xs"></i> Reset ke Sampel Awal
+                    </button>
+                </div>
+                <div class="code-preview-container">
+                    <pre><code id="jsonDebuggerOutput"></code></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="text-muted text-xs">Tips: Buka file.json lokal Anda di VSCode untuk membandingkan output real-time ini.</span>
+                <button type="button" class="btn btn-secondary btn-close-modal ml-auto" data-target="debuggerModal">Tutup Debugger</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Overlay -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Custom JavaScript Application -->
+    <script src="js/app.js"></script>
+</body>
+</html>
